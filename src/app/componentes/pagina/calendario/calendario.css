@@ -1,0 +1,33 @@
+/* Estilos del calendario mensual y del bloque de Google Calendar */
+.cal-cab { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.mes-titulo { font-size: 1.25rem; text-transform: capitalize; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; transition: opacity .2s; }
+.cal-grid.cargando { opacity: .5; }
+.cal-dia-sem { text-align: center; font-size: .75rem; font-weight: 700; color: var(--texto-3); padding-bottom: 4px; }
+.cal-celda { position: relative; aspect-ratio: 1; display: grid; place-items: center; border-radius: 10px; background: #FAFAF9; border: 1px solid var(--borde); font-weight: 600; font-size: .9rem; overflow: hidden; }
+.cal-num { position: relative; z-index: 1; }
+.cal-agua { position: absolute; top: 50%; left: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); pointer-events: none; z-index: 0; }
+.cal-celda.vacia { background: transparent; border-color: transparent; }
+.cal-celda.cumplido { background: var(--naranja); border-color: var(--naranja); color: #fff; }
+.cal-celda.hoy { box-shadow: 0 0 0 3px var(--durazno); border-color: var(--naranja); }
+.leyenda { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 18px; font-size: .8125rem; color: var(--texto-3); }
+.leyenda span { display: inline-flex; align-items: center; gap: 6px; }
+.punto { width: 12px; height: 12px; border-radius: 4px; background: #FAFAF9; border: 1px solid var(--borde); display: inline-block; }
+.punto.cumplido { background: var(--naranja); border-color: var(--naranja); }
+.punto.hoy { box-shadow: 0 0 0 2px var(--durazno); border-color: var(--naranja); }
+.dato { display: grid; gap: 2px; }
+.dato-num { font-size: 2.75rem; font-weight: 800; line-height: 1.05; letter-spacing: -.03em; }
+.dato-txt { font-weight: 700; }
+.google { display: grid; gap: 10px; justify-items: center; }
+
+button.cal-celda { cursor: pointer; font: inherit; color: inherit; padding: 0; }
+button.cal-celda:hover:not(.vacia) { border-color: var(--durazno); }
+.cal-celda.elegido { outline: 3px solid var(--naranja-vivo); outline-offset: 1px; }
+.cal-horas { position: absolute; bottom: 2px; right: 4px; z-index: 1; font-size: .625rem; font-weight: 700; color: var(--texto-3); }
+.cal-celda.cumplido .cal-horas { color: #fff; }
+.dia-titulo { font-size: 1.05rem; text-transform: capitalize; }
+.horas-dia { display: grid; gap: 12px; }
+.horas-form { display: grid; gap: 6px; }
+.horas-form label { font-size: .8125rem; font-weight: 700; color: var(--texto-2); }
+.horas-fila { display: flex; gap: 8px; }
+.horas-fila input { flex: 1; min-width: 0; }

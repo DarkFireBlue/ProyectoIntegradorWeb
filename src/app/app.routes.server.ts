@@ -1,8 +1,4 @@
 import { RenderMode, ServerRoute } from '@angular/ssr';
 
-export const serverRoutes: ServerRoute[] = [
-  {
-    path: '**',
-    renderMode: RenderMode.Prerender
-  }
-];
+// La sesión vive en el navegador (localStorage), por eso no se prerenderiza.
+export const serverRoutes: ServerRoute[] = [{ path: '**', renderMode: RenderMode.Client }];

@@ -1,0 +1,153 @@
+<!-- Tarjeta del usuario, suscripción, insignias y ventana para editar el perfil -->
+<main class="contenido" id="contenido">
+  <!-- Perfil e insignias -->
+  @if (errorPerfil()) {
+    <div class="alerta" role="alert">{{ errorPerfil() }} <button type="button" class="btn-enlace" (click)="cargarPerfil()">Reintentar</button></div>
+  }
+  <div class="rejilla-perfil">
+    <aside class="lateral">
+      @if (usuario(); as u) {
+        @if (progreso(); as p) {
+          <section class="tarjeta perfil-tarjeta">
+            <ng-container [ngTemplateOutlet]="avatarPerfil" [ngTemplateOutletContext]="{ foto: u.foto, iniciales: iniciales(), marco: u.marco, tamano: 'xl' }" />
+            <h2>{{ u.nombre }}</h2>
+            <p class="suave">{{ u.correo }}</p>
+            <span class="chip chip-xp">Nivel {{ p.nivel }}</span>
+            <div class="barra-progreso" role="progressbar" aria-label="Progreso al siguiente nivel"
+                 [attr.aria-valuenow]="p.xpEnNivel" aria-valuemin="0" [attr.aria-valuemax]="p.xpNecesaria">
+              <div class="barra-relleno" [style.width.%]="p.porcentaje"></div>
+            </div>
+            <strong class="chico">{{ p.xpEnNivel | number }} / {{ p.xpNecesaria | number }} XP</strong>
+            <button type="button" class="btn btn-sec btn-bloque" (click)="abrirEdicionPerfil()">Editar perfil</button>
+          </section>
+        }
+      }
+
+      @if (!auth.esAdmin()) {
+        <section class="tarjeta sus">
+          <p class="eyebrow">Suscripción</p>
+          @if (suscripcion(); as s) {
+            <p class="sus-precio"><strong>${{ s.precio | number }} {{ s.moneda }}</strong> al mes</p>
+            <span class="pill" [class.pill-ok]="s.estado === 'activa'">
+              {{ s.estado === 'activa' ? 'Activa' : s.estado === 'cancelada' ? 'Cancelada' : s.estado === 'pendiente' ? 'Pendiente' : s.estado === 'vencida' ? 'Vencida' : 'Sin suscripción' }}
+            </span>
+            @if (s.fechaFin) {
+              <p class="suave chico">
+                {{ s.estado === 'activa' ? 'Próximo cobro' : 'Acceso hasta' }}: {{ s.fechaFin | date: "d 'de' MMMM 'de' y" }}
+              </p>
+            }
+            @if (s.estado === 'activa') {
+              <button type="button" class="btn btn-peligro-sec btn-bloque" (click)="pedirCancelarSuscripcion()">Cancelar suscripción</button>
+            }
+          } @else if (suscripcionCargada()) {
+            <p class="suave chico">Sin suscripción</p>
+          } @else {
+            <p class="suave chico">Cargando…</p>
+          }
+        </section>
+      }
+    </aside>
+
+    <section class="tarjeta insignias">
+      <div class="encabezado chico-mb">
+        <h2>Mis insignias</h2>
+        <span class="suave">{{ desbloqueadas() }} de {{ insignias().length }} desbloqueadas</span>
+      </div>
+      @if (cargandoPerfil() && !insignias().length) {
+        <div class="vacio" role="status">Cargando…</div>
+      }
+      <div class="insignias-grid">
+        @for (i of insignias(); track i.id) {
+          <div class="insignia" [class.bloqueada]="!i.desbloqueada" [title]="i.descripcion">
+            <img [src]="juego.imagenInsignia(i)" [alt]="i.nombre" class="insignia-img" [class.bloqueada]="!i.desbloqueada">
+            <strong>{{ i.nombre }}</strong>
+            <small class="suave">
+              @if (i.desbloqueada) { Desbloqueada } @else { {{ i.progreso }} / {{ i.meta }} }
+            </small>
+          </div>
+        }
+      </div>
+    </section>
+  </div>
+
+</main>
+
+<!-- Editar perfil -->
+@if (editandoPerfil()) {
+  <div class="modal-overlay" (click)="cerrarEdicionPerfil()">
+    <div class="modal-contenido" role="dialog" aria-modal="true" aria-labelledby="t-perfil" (click)="$event.stopPropagation()">
+      <div class="modal-cabecera">
+        <h2 id="t-perfil">Editar perfil</h2>
+        <button type="button" class="btn-icono" (click)="cerrarEdicionPerfil()" aria-label="Cerrar">×</button>
+      </div>
+
+      <div class="foto-fila">
+        <ng-container [ngTemplateOutlet]="avatarPerfil" [ngTemplateOutletContext]="{ foto: fotoEdicion(), iniciales: juego.iniciales(nombreEdicion.value), marco: marcoEdicion(), tamano: 'l' }" />
+        <div>
+          <label class="btn btn-sec" for="f-foto">{{ procesandoFoto() ? 'Procesando…' : 'Cambiar foto' }}</label>
+          <input id="f-foto" class="oculto" type="file" accept="image/png,image/jpeg,image/webp" (change)="elegirFoto($event)"
+                 [disabled]="procesandoFoto() || !juego.puedeCambiarFoto(usuario()?.nivel ?? 0)">
+          @if (!juego.puedeCambiarFoto(usuario()?.nivel ?? 0)) {
+            <small class="suave bloque">Disponible desde nivel {{ juego.nivelFoto }}.</small>
+          }
+          @if (fotoEdicion()) { <button type="button" class="btn-enlace" (click)="quitarFoto()">Quitar</button> }
+          <small class="suave bloque">JPG o PNG, máximo 2 MB</small>
+        </div>
+      </div>
+
+      <div class="campo">
+        <label for="f-nombre">Nombre</label>
+        <input id="f-nombre" type="text" [formControl]="nombreEdicion" maxlength="80" autocomplete="name">
+        @if (!puedeEditarNombre()) {
+          <small class="suave">Disponible desde nivel {{ juego.nivelNombre }}.</small>
+        }
+        @if (nombreEdicion.touched && nombreEdicion.invalid) { <small class="err">Escribe tu nombre.</small> }
+      </div>
+
+      <div class="campo">
+        <span class="etiqueta">Marco de perfil</span>
+        @if (auth.esAdmin()) {
+          <small class="suave bloque">Administración: todos los marcos están disponibles sin coste.</small>
+        } @else {
+          <small class="suave bloque">Los marcos se compran con XP: tienes {{ (catalogo()?.xp ?? usuario()?.xp ?? 0) | number }} XP. Comprar un marco puede bajarte de nivel.</small>
+        }
+        <div class="marcos-filtros" role="tablist" aria-label="Categorías de marco">
+          @for (cat of juego.categoriasMarco; track cat.id) {
+            <button type="button" role="tab" class="segmento" [class.activo]="categoriaMarco() === cat.id"
+                    [attr.aria-selected]="categoriaMarco() === cat.id" (click)="categoriaMarco.set(cat.id)">
+              {{ cat.nombre }}
+            </button>
+          }
+        </div>
+        <div class="marcos-selector-grid" role="radiogroup" aria-label="Marco de perfil">
+          @for (m of marcosFiltrados(); track m.clave) {
+            <button type="button" role="radio" class="marco-item" [class.activo]="marcoEdicion() === m.clave" [class.bloqueado]="!m.comprado"
+                    [attr.aria-checked]="marcoEdicion() === m.clave" (click)="elegirMarco(m)">
+              <ng-container [ngTemplateOutlet]="avatarPerfil" [ngTemplateOutletContext]="{ foto: fotoEdicion(), iniciales: juego.iniciales(nombreEdicion.value), marco: m.clave, tamano: 'm' }" />
+              <span class="marco-item-nombre">{{ m.nombre }}</span>
+              @if (m.comprado) { <small class="suave">{{ m.clave === 'ninguno' ? m.rareza : auth.esAdmin() ? 'Disponible para admin' : 'Tuyo · ' + m.rareza }}</small> }
+              @else { <small class="precio-marco" [class.sin-xp]="!m.puedeComprar">{{ m.costo | number }} XP</small> }
+            </button>
+          }
+        </div>
+      </div>
+
+      @if (errorEdicion()) { <div class="alerta" role="alert">{{ errorEdicion() }}</div> }
+      <div class="modal-acciones">
+        <button type="button" class="btn btn-sec" (click)="cerrarEdicionPerfil()">Cancelar</button>
+        <button type="button" class="btn btn-primario" (click)="guardarPerfil()" [disabled]="guardandoPerfil() || procesandoFoto()">
+          {{ guardandoPerfil() ? 'Guardando…' : 'Guardar cambios' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<ng-template #avatarPerfil let-foto="foto" let-iniciales="iniciales" let-marco="marco" let-tamano="tamano">
+  <span [class]="'avatar-frame-wrapper avatar-size-' + tamano + ' ' + marcos.claseMarco(marco)">
+    <span class="avatar-core">
+      @if (foto) { <img [src]="foto" alt=""> }
+      @else { <span>{{ iniciales }}</span> }
+    </span>
+  </span>
+</ng-template>

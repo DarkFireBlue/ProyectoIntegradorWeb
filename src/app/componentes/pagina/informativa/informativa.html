@@ -1,0 +1,85 @@
+<!-- Página informativa: encabezado, presentación animada, cómo funciona, plan y quiénes somos -->
+<header class="inf-barra">
+  <a routerLink="/" class="marca-fila" aria-label="Phonova">
+    <img src="/logo.jpg" alt="" class="logo-img">
+    <span class="marca-nombre">Phonova</span>
+  </a>
+  <div class="inf-acciones">
+    @if (auth.autenticado()) {
+      <a class="btn btn-primario" [routerLink]="accion().ruta">{{ accion().texto }}</a>
+      <button type="button" class="btn-enlace" (click)="cerrarSesion()">Cerrar sesión</button>
+    } @else {
+      <a class="btn btn-sec" routerLink="/acceso">Iniciar sesión</a>
+      <a class="btn btn-primario" routerLink="/acceso" [queryParams]="{ modo: 'registro' }">Crear cuenta</a>
+    }
+  </div>
+</header>
+
+<main>
+  @if (pendientePago()) {
+    <div class="inf-aviso" role="status">
+      <span>Tu cuenta está lista. Activa tu suscripción para empezar con tus misiones.</span>
+      <a class="btn btn-primario" routerLink="/suscripcion">Activar suscripción</a>
+    </div>
+  }
+
+  <section class="inf-hero">
+    <div class="inf-hero-texto rev">
+      <p class="eyebrow">Hábitos con juego</p>
+      <h1>Convierte tus hábitos en misiones.</h1>
+      <p class="inf-sub">Gana XP, sube de nivel, desbloquea insignias y mantén tu racha. Constancia que se nota.</p>
+      <div class="inf-botones">
+        <a class="btn btn-primario" [routerLink]="accion().ruta" [queryParams]="accion().params">{{ accion().texto }}</a>
+      </div>
+    </div>
+    <div class="inf-hero-arte" aria-hidden="true">
+      <canvas #lienzo class="inf-lienzo"></canvas>
+      <div class="inf-tarjeta-flota">
+        <strong>Nivel 4</strong>
+        <div class="barra-progreso"><div class="barra-relleno" style="width: 60%"></div></div>
+        <span class="suave chico">240 / 400 XP · racha de 7 días</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="como" class="inf-seccion">
+    <h2 class="rev">Cómo funciona</h2>
+    <div class="inf-pasos">
+      @for (p of pasos; track p.titulo; let i = $index) {
+        <article class="tarjeta rev" [style.transition-delay.ms]="i * 120">
+          <span class="inf-num">{{ i + 1 }}</span>
+          <h3>{{ p.titulo }}</h3>
+          <p class="suave">{{ p.texto }}</p>
+        </article>
+      }
+    </div>
+  </section>
+
+  <section id="plan" class="inf-seccion">
+    <h2 class="rev">Un solo plan, todo incluido</h2>
+    <article class="tarjeta inf-plan rev">
+      <p class="precio"><strong>${{ juego.precioSuscripcion }}</strong> <span>MXN / mes</span></p>
+      <ul class="lista-check">
+        @for (b of juego.beneficiosPlan; track b) { <li>{{ b }}</li> }
+      </ul>
+      <a class="btn btn-primario btn-bloque" [routerLink]="accion().ruta" [queryParams]="accion().params">{{ accion().texto }}</a>
+      <p class="suave chico centrado">Pago con PayPal. Puedes cancelar cuando quieras desde tu perfil.</p>
+    </article>
+  </section>
+
+  <section id="nosotros" class="inf-seccion inf-nosotros">
+    <div class="rev">
+      <h2>Quiénes somos</h2>
+      <p class="inf-datos"><strong>{{ equipo.nombre }}</strong><br><a class="btn-enlace" [href]="'mailto:' + equipo.correo">{{ equipo.correo }}</a></p>
+      <h3>Nuestra misión</h3>
+      <p>Que mantener un hábito deje de sentirse como una obligación. Convertimos tus tareas diarias en misiones con XP, niveles, insignias y rachas, y te ayudamos a repartir tu tiempo libre para que avances sin saturarte.</p>
+    </div>
+    <img class="inf-imagen rev" src="/mision.png" alt="Tablero de misiones con barra de XP, racha y trofeo" width="480" height="360" loading="lazy">
+  </section>
+</main>
+
+<footer class="pie-legal">
+  <button type="button" class="btn-enlace" (click)="legal.abrirPrivacidad()">Aviso de privacidad</button>
+  <span aria-hidden="true">·</span>
+  <button type="button" class="btn-enlace" (click)="legal.abrirTerminos()">Términos y condiciones</button>
+</footer>

@@ -1,0 +1,23 @@
+/* Estilos de la barra superior y del contenedor general */
+:host { display: block; min-height: 100vh; }
+a.marca-fila { color: inherit; text-decoration: none; }
+
+.barra { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 16px; padding: 10px 24px; background: #fff; border-bottom: 1px solid var(--borde); }
+.barra-espacio { flex: 1; }
+.tabs { display: flex; gap: 4px; flex: 1; overflow-x: auto; scrollbar-width: none; }
+.tab { display: inline-block; text-decoration: none; border: 0; background: transparent; padding: 8px 14px; border-radius: 999px; font-weight: 700; font-size: .9rem; color: var(--texto-3); white-space: nowrap; }
+.tab:hover { background: var(--crema); color: var(--naranja-oscuro); }
+.tab.activa { background: var(--naranja); color: #fff; }
+.chip-usuario { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px 4px 4px; border: 1px solid var(--borde); border-radius: 999px; background: #fff; font-weight: 700; font-size: .875rem; }
+.chip-usuario:hover { background: var(--crema); }
+
+@media (max-width: 900px) {
+  .barra { flex-wrap: wrap; padding: 10px 14px; gap: 8px; }
+  .tabs { order: 3; flex-basis: 100%; }
+  .barra-espacio { display: none; }
+  .barra .marca-fila { flex: 1; }
+}
+@media (max-width: 560px) {
+  .chip-nombre { display: none; }
+  .chip-usuario { padding: 4px; }
+}

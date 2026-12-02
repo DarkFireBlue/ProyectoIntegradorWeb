@@ -1,0 +1,117 @@
+<!-- Calendario mensual con racha, resumen del mes y conexión con Google Calendar -->
+<main class="contenido" id="contenido">
+  <div class="rejilla-dos">
+    <section class="tarjeta calendario">
+      <div class="cal-cab">
+        <button type="button" class="btn-icono" (click)="cambiarMes(-1)" aria-label="Mes anterior">‹</button>
+        <h2 class="mes-titulo">{{ fechaMes() | date: 'MMMM y' }}</h2>
+        <button type="button" class="btn-icono" (click)="cambiarMes(1)" aria-label="Mes siguiente">›</button>
+      </div>
+
+      @if (errorCalendario()) {
+        <div class="alerta" role="alert">{{ errorCalendario() }}</div>
+      }
+
+      <div class="cal-grid" [class.cargando]="cargandoCalendario()">
+        @for (d of diasSemana; track $index) { <span class="cal-dia-sem">{{ d }}</span> }
+        @for (c of celdas(); track $index) {
+          @if (c.dia) {
+            <button type="button" class="cal-celda" [class.cumplido]="c.cumplido" [class.hoy]="c.hoy" [class.elegido]="c.fecha === diaElegido()"
+                    [attr.aria-label]="etiquetaDia(c)" (click)="elegirDia(c)">
+              <span class="cal-num">{{ c.dia }}</span>
+              @if (c.maximo) {
+                <canvas class="cal-agua" [attr.data-progreso]="progresoDia(c)" aria-hidden="true"></canvas>
+              }
+              @if (c.horasLibres !== undefined) { <small class="cal-horas">{{ c.horasLibres }} h</small> }
+            </button>
+          } @else {
+            <span class="cal-celda vacia"></span>
+          }
+        }
+      </div>
+
+      <p class="suave chico">Toca un día para ver o cambiar sus horas libres.</p>
+
+      <div class="leyenda">
+        <span><i class="punto cumplido"></i> Día cumplido</span>
+        <span><i class="punto hoy"></i> Hoy</span>
+        <span><i class="punto"></i> Sin misiones</span>
+      </div>
+    </section>
+
+    <aside class="lateral">
+      @if (diaElegido()) {
+        <section class="tarjeta horas-dia" aria-live="polite">
+          <h2 class="dia-titulo">{{ tituloDia() }}</h2>
+          <form class="horas-form" (submit)="$event.preventDefault(); guardarHoras()">
+            <label for="horas-dia">Horas libres de este día</label>
+            <div class="horas-fila">
+              <input id="horas-dia" type="text" inputmode="decimal" placeholder="Ej. 3.5" maxlength="5"
+                     [value]="horasTexto()" (input)="horasTexto.set($any($event.target).value)">
+              <button type="submit" class="btn btn-primario" [disabled]="guardandoHoras()">{{ guardandoHoras() ? '…' : 'Guardar' }}</button>
+            </div>
+            @if (errorHoras()) { <small class="err">{{ errorHoras() }}</small> }
+          </form>
+          @if (planDia(); as pl) {
+            @if (pl.definido) {
+              @if (grafica(); as g) {
+                <figure class="pastel">
+                  <svg viewBox="0 0 42 42" role="img" [attr.aria-label]="g.resumen">
+                    <g transform="rotate(-90 21 21)">
+                      <circle class="fondo" cx="21" cy="21" r="15.9155" />
+                      @for (t of g.trozos; track t.clave; let i = $index) {
+                        <circle class="trozo" [class]="'trozo t-' + t.clave" cx="21" cy="21" r="15.9155"
+                                [attr.stroke-dasharray]="t.dash" [attr.stroke-dashoffset]="t.offset"
+                                [style.animation-delay.ms]="i * 140" />
+                      }
+                    </g>
+                    <text x="21" y="21.5" class="num">{{ pl.horasLibres | number: '1.0-2' }}</text>
+                    <text x="21" y="26.5" class="sub">h libres</text>
+                  </svg>
+                  <figcaption>
+                    @for (l of g.leyenda; track l.clave) {
+                      <span class="item"><i class="punto" [class]="'punto t-' + l.clave"></i>{{ l.etiqueta }} <strong>{{ l.horas | number: '1.0-2' }} h</strong></span>
+                    }
+                  </figcaption>
+                </figure>
+              }
+            }
+            @else { <p class="suave chico">Aún no defines tus horas libres para este día.</p> }
+          }
+        </section>
+      }
+
+      <section class="tarjeta dato">
+        <p class="eyebrow">Racha actual</p>
+        <p class="dato-num">{{ usuario()?.racha ?? 0 }}</p>
+        <p class="dato-txt">{{ usuario()?.racha === 1 ? 'día seguido' : 'días seguidos' }}</p>
+        @if (rangoRacha()) { <p class="suave chico">{{ rangoRacha() }}</p> }
+      </section>
+
+      <section class="tarjeta dato">
+        <p class="eyebrow">Este mes</p>
+        <p class="dato-num">{{ diasCumplidosMes() }}</p>
+        <p class="dato-txt">días cumplidos</p>
+        <p class="suave chico">de {{ diasTranscurridos() }} días transcurridos</p>
+      </section>
+
+      <section class="tarjeta google">
+        <p class="suave chico">Al conectar, Phonova podrá agregar eventos de día completo a tu calendario principal por cada día con misiones completadas de los últimos 30 días. Después de aceptar el permiso, pulsa sincronizar. Tus eventos existentes no se copian ni se modifican.</p>
+        @if (google(); as g) {
+          @if (g.conectado) {
+            <p class="suave chico">Conectado como {{ g.correoGoogle }}</p>
+            <button type="button" class="btn btn-primario btn-bloque" (click)="sincronizarGoogle()" [disabled]="trabajandoGoogle()">
+              {{ trabajandoGoogle() ? 'Sincronizando…' : 'Sincronizar días completados' }}
+            </button>
+            <button type="button" class="btn-enlace" (click)="desconectarGoogle()" [disabled]="trabajandoGoogle()">Desconectar</button>
+          } @else {
+            <button type="button" class="btn btn-primario btn-bloque" (click)="conectarGoogle()" [disabled]="trabajandoGoogle()">
+              {{ trabajandoGoogle() ? 'Conectando…' : 'Conectar Google Calendar' }}
+            </button>
+          }
+        }
+      </section>
+    </aside>
+  </div>
+
+</main>

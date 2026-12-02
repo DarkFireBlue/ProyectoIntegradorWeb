@@ -42,3 +42,27 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# Variables de entorno y credenciales
+.env
+backend/.env
+*.env
+*.env.*
+!.env.example
+!backend/.env.example
+
+# Dependencias
+node_modules/
+backend/node_modules/
+
+# Bases de datos y respaldos locales
+*.sqlite
+*.sqlite3
+*.db
+*.sql
+*.dump
+*.bak
+
+# Carpeta de caché de Angular y archivo SQL sensible
+.angular/
+backend/config/pphix.sql

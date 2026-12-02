@@ -1,0 +1,6 @@
+/* Estilos de pestañas y buscador del panel de administración */
+.admin-barra { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.pestanas { display: inline-flex; padding: 4px; gap: 4px; background: #fff; border: 1px solid var(--borde); border-radius: 999px; }
+.pestana { border: 0; background: transparent; padding: 8px 18px; border-radius: 999px; font-weight: 700; color: var(--texto-3); }
+.pestana.activa { background: var(--naranja); color: #fff; }
+.buscador { max-width: 320px; }

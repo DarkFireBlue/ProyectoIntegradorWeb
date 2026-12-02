@@ -1,0 +1,59 @@
+<!-- Pantalla de suscripción: plan mensual, pago con PayPal y estados del pago -->
+  <main class="centro">
+    @if (fase() === 'procesando') {
+      <section class="tarjeta plan plan-estado" role="status" aria-live="polite">
+        <div class="spinner" aria-hidden="true"></div>
+        <h2>Confirmando tu pago…</h2>
+        <p class="suave">No cierres esta ventana.</p>
+      </section>
+    } @else if (fase() === 'exito') {
+      <section class="tarjeta plan plan-estado">
+        <div class="cele-icono">✓</div>
+        <h2>¡Suscripción activada!</h2>
+        <p class="suave">{{ mensaje() || 'Tu pago fue confirmado. Ya puedes empezar.' }}</p>
+        <button type="button" class="btn btn-primario btn-bloque" (click)="continuar()">Continuar</button>
+      </section>
+    } @else if (fase() === 'pendiente') {
+      <section class="tarjeta plan plan-estado">
+        <h2>Pago en revisión</h2>
+        <p class="suave">{{ mensaje() || 'PayPal todavía está revisando tu pago.' }}</p>
+        <button type="button" class="btn btn-primario btn-bloque" (click)="verificar()">Verificar de nuevo</button>
+      </section>
+    } @else {
+      <a routerLink="/" class="btn-enlace volver">← Volver a la informativa</a>
+      <h1 class="titulo-centro">Activa tu cuenta</h1>
+      <p class="suave subtitulo-centro">Para usar la aplicación necesitas una suscripción activa.</p>
+
+      <section class="tarjeta plan">
+        <p class="eyebrow">PLAN MENSUAL</p>
+        <p class="precio"><strong>${{ juego.precioSuscripcion }}</strong> <span>MXN / mes</span></p>
+        <ul class="lista-check">
+          @for (b of beneficios; track b) { <li>{{ b }}</li> }
+        </ul>
+        <p class="suave nota">Pago mensual con PayPal. Puedes cancelar cuando quieras desde tu perfil.</p>
+
+        @if (fase() === 'cancelado') {
+          <div class="alerta alerta-info" role="status">Cancelaste el pago. Cuando quieras, inténtalo de nuevo.</div>
+        }
+        @if (fase() === 'error') {
+          <div class="alerta" role="alert">{{ mensaje() }}</div>
+        }
+
+        <div class="aceptacion-terminos">
+          <label for="acepta-terminos">
+            <input id="acepta-terminos" type="checkbox" [checked]="aceptaTerminos()" (change)="cambiarAceptacion($event)">
+            <span>Acepto los términos y condiciones</span>
+          </label>
+          <button type="button" class="btn-enlace" aria-label="Leer los términos y condiciones" (click)="legal.abrirTerminos()">Leer</button>
+        </div>
+        @if (errorAceptacion()) {
+          <div class="alerta" role="alert">{{ errorAceptacion() }}</div>
+        }
+        <p class="suave chico">Debes marcar la casilla para poder pagar.</p>
+        <button type="button" class="btn btn-paypal btn-bloque" (click)="pagar()" [disabled]="fase() === 'redirigiendo' || !aceptaTerminos()">
+          {{ fase() === 'redirigiendo' ? 'Redirigiendo a PayPal…' : 'Pagar con PayPal' }}
+        </button>
+        <p class="suave centrado chico">Pago seguro procesado por PayPal</p>
+      </section>
+    }
+  </main>

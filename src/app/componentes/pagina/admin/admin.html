@@ -1,0 +1,79 @@
+<!--  ADMINISTRACIÓN  -->
+<main class="contenido" id="contenido">
+  <div class="encabezado">
+    <h1>Panel de administración</h1>
+  </div>
+
+  <div class="admin-barra">
+    <div class="pestanas" role="tablist">
+      <button type="button" role="tab" class="pestana" [class.activa]="pestanaAdmin() === 'usuarios'"
+              [attr.aria-selected]="pestanaAdmin() === 'usuarios'" (click)="cambiarPestanaAdmin('usuarios')">Usuarios</button>
+      <button type="button" role="tab" class="pestana" [class.activa]="pestanaAdmin() === 'misiones'"
+              [attr.aria-selected]="pestanaAdmin() === 'misiones'" (click)="cambiarPestanaAdmin('misiones')">Misiones</button>
+    </div>
+    <input type="search" class="buscador" [value]="busqueda()" (input)="busqueda.set($any($event.target).value)"
+           [placeholder]="pestanaAdmin() === 'usuarios' ? 'Buscar por nombre o correo' : 'Buscar misión o usuario'"
+           aria-label="Buscar">
+  </div>
+
+  @if (errorAdmin()) {
+    <div class="alerta" role="alert">{{ errorAdmin() }} <button type="button" class="btn-enlace" (click)="cargarAdmin()">Reintentar</button></div>
+  }
+
+  <section class="tarjeta tabla-caja">
+    @if (cargandoAdmin() && !usuariosAdmin().length && !misionesAdmin().length) {
+      <div class="vacio" role="status">Cargando…</div>
+    } @else if (pestanaAdmin() === 'usuarios') {
+      <div class="tabla-scroll">
+        <table class="tabla">
+          <thead><tr><th>Usuario</th><th>Correo</th><th>Rol</th><th>Suscripción</th><th>Estado</th><th>Acciones</th></tr></thead>
+          <tbody>
+            @for (u of usuariosFiltrados(); track u.id) {
+              <tr>
+                <td><strong>{{ u.nombre }}</strong></td>
+                <td class="suave">{{ u.correo }}</td>
+                <td>{{ u.rol === 'admin' ? 'Administrador' : 'Usuario' }}</td>
+                <td>
+                  @if (u.rol === 'admin') { — } @else {
+                    <span class="pill" [class.pill-ok]="u.suscripcionActiva">{{ u.suscripcionActiva ? 'Activa' : 'Inactiva' }}</span>
+                  }
+                </td>
+                <td>
+                  @if (u.rol === 'admin') { — } @else {
+                    <span class="pill" [class.pill-ok]="u.activo" [class.pill-mal]="!u.activo">{{ u.activo ? 'Activo' : 'Desactivado' }}</span>
+                  }
+                </td>
+                <td>
+                  @if (u.rol === 'admin' || esMiCuenta(u)) { — } @else {
+                    <button type="button" class="btn-texto" [class.peligro]="u.activo" (click)="pedirCambioEstado(u)">{{ u.activo ? 'Desactivar' : 'Reactivar' }}</button>
+                  }
+                </td>
+              </tr>
+            } @empty {
+              <tr><td colspan="6" class="vacio">No hay usuarios que coincidan.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <div class="tabla-scroll">
+        <table class="tabla">
+          <thead><tr><th>Misión</th><th>Usuario</th><th>Dificultad</th><th>Creada</th><th>Acciones</th></tr></thead>
+          <tbody>
+            @for (m of misionesFiltradas(); track m.id) {
+              <tr>
+                <td><strong>{{ m.titulo }}</strong></td>
+                <td class="suave">{{ m.usuarioNombre }}</td>
+                <td><span class="chip" [class]="'dif-' + m.dificultad">{{ juego.etiquetaDificultad(m.dificultad) }}</span></td>
+                <td class="suave">{{ m.creadaEn | date: 'dd MMM yyyy' }}</td>
+                <td><button type="button" class="btn-texto peligro" (click)="pedirEliminarMisionAdmin(m)">Eliminar</button></td>
+              </tr>
+            } @empty {
+              <tr><td colspan="5" class="vacio">No hay misiones que coincidan.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</main>

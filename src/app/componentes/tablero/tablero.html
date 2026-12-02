@@ -1,0 +1,282 @@
+<!-- Tablero de misiones: lista de misiones, resumen de nivel y racha, y ventanas de misión -->
+<main class="contenido" id="contenido">
+  <!--  TABLERO  -->
+  <div class="encabezado">
+    <div>
+      <h1>Mis misiones</h1>
+      @if (misiones().length) {
+        <p class="suave">Hoy: {{ hechasHoy() }} de {{ misiones().length }} completadas</p>
+      }
+    </div>
+    <button type="button" class="btn btn-primario" (click)="abrirCrearMision()">+ Nueva misión</button>
+  </div>
+
+  <div class="rejilla-tablero">
+    <section class="lista-misiones" aria-label="Lista de misiones">
+      @if (cargandoMisiones() && !misiones().length) {
+        <div class="vacio" role="status">Cargando tus misiones…</div>
+      } @else if (errorMisiones()) {
+        <div class="alerta" role="alert">
+          {{ errorMisiones() }} <button type="button" class="btn-enlace" (click)="cargarMisiones()">Reintentar</button>
+        </div>
+      } @else if (!misiones().length) {
+        <div class="tarjeta vacio-grande">
+          <h2>Aún no tienes misiones</h2>
+          <p class="suave">Crea tu primera misión para comenzar.</p>
+        </div>
+      } @else {
+        @for (m of misiones(); track m.id) {
+          <article class="tarjeta mision" [class.hecha]="m.completadaHoy" [class.recien]="recien() === m.id">
+            <div class="mision-cuerpo">
+              <h3>{{ m.titulo }}</h3>
+              @if (m.descripcion) { <p class="suave">{{ m.descripcion }}</p> }
+              <div class="mision-meta">
+                <span class="chip" [class]="'dif-' + m.dificultad">{{ juego.etiquetaDificultad(m.dificultad) }}</span>
+                <span class="xp">+{{ m.xp }} XP</span>
+                @if (m.horasEstimadas) { <span class="suave chico">~{{ juego.textoTiempoEstimado(m.horasEstimadas) }}</span> }
+                @if (m.completadaHoy) { <span class="hecha-txt">✓ Completada hoy</span> }
+              </div>
+            </div>
+            <div class="mision-acciones">
+              <button type="button" class="btn-texto" (click)="abrirEditarMision(m)">Editar</button>
+              <button type="button" class="btn-texto peligro" (click)="pedirEliminarMision(m)"
+                      [disabled]="!puedeEliminarMision(m)"
+                      [title]="puedeEliminarMision(m) ? 'Eliminar misión' : 'Disponible al completar los 21 días de hábito'">Eliminar</button>
+              @if (!m.completadaHoy) {
+                <button type="button" class="btn btn-primario" (click)="completar(m)" [disabled]="completando().has(m.id)">
+                  {{ completando().has(m.id) ? 'Guardando…' : 'Completar' }}
+                </button>
+              }
+            </div>
+          </article>
+        }
+      }
+    </section>
+
+    <aside class="lateral">
+      <section class="tarjeta horas-dia" aria-label="Mis horas libres de hoy">
+        <h2>Mi tiempo de hoy</h2>
+        <form class="horas-form" (submit)="$event.preventDefault(); guardarHoras()">
+          <label for="horas-libres">¿Cuántas horas libres tienes hoy?</label>
+          <div class="horas-fila">
+            <input id="horas-libres" type="text" inputmode="decimal" placeholder="Ej. 3.5" maxlength="5"
+                   [value]="horasTexto()" (input)="horasTexto.set($any($event.target).value)">
+            <button type="submit" class="btn btn-primario" [disabled]="guardandoHoras()">{{ guardandoHoras() ? '…' : 'Guardar' }}</button>
+          </div>
+          @if (errorHoras()) { <small class="err">{{ errorHoras() }}</small> }
+        </form>
+        @if (plan(); as pl) {
+          @if (pl.definido) {
+            @if (grafica(); as g) {
+              <figure class="pastel">
+                <div class="pastel-interactivo" [class.mensaje-activo]="mensajeHorasVisible()">
+                  <svg viewBox="0 0 42 42" role="img" [attr.aria-label]="g.resumen">
+                    <g transform="rotate(-90 21 21)">
+                      <circle class="fondo" cx="21" cy="21" r="15.9155" />
+                      @for (t of g.trozos; track t.clave; let i = $index) {
+                        <circle class="trozo" [class]="'trozo t-' + t.clave" cx="21" cy="21" r="15.9155"
+                                [attr.stroke-dasharray]="t.dash" [attr.stroke-dashoffset]="t.offset"
+                                [style.animation-delay.ms]="i * 140" />
+                      }
+                    </g>
+                    <text x="21" y="21.5" class="num" [class.interaccion-activa]="mensajeHorasVisible()">{{ pl.horasLibres | number: '1.0-2' }}</text>
+                    <text x="21" y="26.5" class="sub">h libres</text>
+                  </svg>
+                  <button type="button" class="pastel-centro-ayuda"
+                          [attr.aria-label]="'Mostrar información sobre tus horas libres: ' + consejoHoras().titulo + '. ' + consejoHoras().texto"
+                          aria-describedby="consejo-horas-tooltip"
+                          (mouseenter)="mensajeHorasVisible.set(true)"
+                          (mouseleave)="mensajeHorasVisible.set(false)"
+                          (focus)="mensajeHorasVisible.set(true)"
+                          (blur)="mensajeHorasVisible.set(false)"
+                          (keydown.escape)="mensajeHorasVisible.set(false)">
+                  </button>
+                  <div id="consejo-horas-tooltip" class="mensaje-horas-tooltip"
+                       [class.estado-pendiente]="consejoHoras().estado === 'pendiente'"
+                       [class.estado-completado]="consejoHoras().estado === 'completado'"
+                       [class.estado-extraordinario]="consejoHoras().estado === 'extraordinario'"
+                       role="tooltip" aria-live="polite">
+                    <span class="mensaje-horas-icono" aria-hidden="true">{{ consejoHoras().icono }}</span>
+                    <strong>{{ consejoHoras().titulo }}</strong>
+                    <span>{{ consejoHoras().texto }}</span>
+                    @if (consejoHoras().estado === 'pendiente' && misiones().length > 0) {
+                      <div class="tooltip-progreso" aria-label="Progreso de misiones de hoy">
+                        <div class="tooltip-progreso-fondo"><span [style.width.%]="progresoMisionesHoy()"></span></div>
+                        <small>{{ hechasHoy() }} de {{ misiones().length }} completadas</small>
+                      </div>
+                    }
+                  </div>
+                </div>
+                <figcaption>
+                  @for (l of g.leyenda; track l.clave) {
+                    <span class="item"><i class="punto" [class]="'punto t-' + l.clave"></i>{{ l.etiqueta }} <strong>{{ l.horas | number: '1.0-2' }} h</strong></span>
+                  }
+                </figcaption>
+              </figure>
+            }
+            @if (pl.definido && pl.horasExceso > 0 && !pl.diaCompleto) {
+              <p class="alerta alerta-info">
+                El tiempo que cuidas también te cuida.<br>
+                Cada paso que diste hoy merece celebrarse.
+              </p>
+            }
+            @if (pl.diaCompleto) {
+              <div class="celebracion-horas" role="status" aria-live="polite">
+                <span class="celebracion-icono" aria-hidden="true">🎉</span>
+                @if (pl.completoAntes) {
+                  <strong>¡Lo lograste! Te quedan {{ pl.horasSobrantes | number: '1.0-2' }} h libres.</strong>
+                  <span>El tiempo que cuidas también te cuida.</span>
+                } @else if (pl.definido && pl.horasExceso > 0) {
+                  <strong>¡Completaste todas tus misiones!</strong>
+                  <span>El tiempo que cuidas también te cuida.</span>
+                  <span>Cada paso que diste hoy merece celebrarse.</span>
+                } @else {
+                  <strong>¡Día completado! Todas tus misiones quedaron hechas.</strong>
+                  <span>Cada paso cuenta. ¡Disfruta este logro!</span>
+                }
+              </div>
+            }
+          } @else {
+            <p class="suave chico">Dinos tus horas libres y verás cómo se reparten con tus misiones.</p>
+          }
+        }
+      </section>
+
+      @if (usuario(); as u) {
+        @if (progreso(); as p) {
+          <section class="tarjeta resumen">
+            <div class="resumen-cab">
+              <span [class]="'avatar-frame-wrapper avatar-size-m ' + marcos.claseMarco(u.marco)">
+                <span class="avatar-core">
+                  @if (u.foto) { <img [src]="u.foto" alt=""> }
+                  @else { <span>{{ iniciales() }}</span> }
+                </span>
+              </span>
+              <div>
+                <strong>{{ u.nombre }}</strong>
+                <span class="chip chip-xp">Nivel {{ p.nivel }}</span>
+              </div>
+            </div>
+            <div class="barra-progreso" role="progressbar" aria-label="Progreso al siguiente nivel"
+                 [attr.aria-valuenow]="p.xpEnNivel" aria-valuemin="0" [attr.aria-valuemax]="p.xpNecesaria">
+              <div class="barra-relleno" [style.width.%]="p.porcentaje"></div>
+            </div>
+            <div class="resumen-xp">
+              <strong>{{ p.xpEnNivel | number }} / {{ p.xpNecesaria | number }} XP</strong>
+              @if (p.nivel < juego.nivelMaximo) {
+                <span class="suave">{{ p.xpFaltante | number }} XP para el nivel {{ p.nivel + 1 }}</span>
+              } @else {
+                <span class="suave">Nivel máximo alcanzado · XP acumulable sin límite</span>
+              }
+            </div>
+          </section>
+
+          <section class="tarjeta racha">
+            <span class="racha-num">{{ u.racha }}</span>
+            <div>
+              <strong>{{ u.racha === 1 ? 'día de racha' : 'días de racha' }}</strong>
+            </div>
+          </section>
+        }
+      }
+    </aside>
+  </div>
+
+</main>
+
+<!-- Nueva misión / Editar misión -->
+@if (modalMision()) {
+  <div class="modal-overlay" (click)="cerrarModalMision()">
+    <div class="modal-contenido" role="dialog" aria-modal="true" aria-labelledby="t-mision" (click)="$event.stopPropagation()">
+      <div class="modal-cabecera">
+        <h2 id="t-mision">{{ edicion() ? 'Editar misión' : 'Nueva misión' }}</h2>
+        <button type="button" class="btn-icono" (click)="cerrarModalMision()" aria-label="Cerrar">×</button>
+      </div>
+      <form [formGroup]="formMision" (ngSubmit)="guardarMision()" novalidate>
+        <div class="campo">
+          <label for="m-titulo">Título</label>
+          <input id="m-titulo" type="text" formControlName="titulo" placeholder="Ej. Leer 20 páginas" maxlength="100" autofocus>
+          @if (formMision.controls.titulo.touched && formMision.controls.titulo.invalid) {
+            <small class="err">Escribe un título.</small>
+          }
+        </div>
+        <div class="campo">
+          <label for="m-desc">Descripción</label>
+          <textarea id="m-desc" formControlName="descripcion" rows="3" maxlength="255" placeholder="Agrega detalles (opcional)"></textarea>
+        </div>
+        @if (!edicion()) {
+          <div class="campo">
+            <span class="etiqueta">Dificultad</span>
+            <div class="segmentos" role="radiogroup" aria-label="Dificultad">
+              @for (d of juego.dificultades; track d.valor) {
+                <button type="button" role="radio" class="segmento segmento-dif"
+                        [title]="d.etiqueta + ': +' + d.xp + ' XP · Tiempo estimado: ' + juego.textoTiempoEstimado(d.horas)"
+                        [attr.aria-label]="d.etiqueta + ', más ' + d.xp + ' XP, tiempo estimado ' + juego.textoTiempoEstimado(d.horas)"
+                        [class.activo]="formMision.controls.dificultad.value === d.valor"
+                        [attr.aria-checked]="formMision.controls.dificultad.value === d.valor" (click)="elegirDificultad(d.valor)">
+                  <span>{{ d.etiqueta }}</span>
+                  <small>+{{ d.xp }} XP · ~{{ juego.textoTiempoEstimado(d.horas) }}</small>
+                </button>
+              }
+            </div>
+          </div>
+        }
+        @if (errorMision()) { <div class="alerta" role="alert">{{ errorMision() }}</div> }
+        <div class="modal-acciones">
+          <button type="button" class="btn btn-sec" (click)="cerrarModalMision()">Cancelar</button>
+          <button type="submit" class="btn btn-primario" [disabled]="guardandoMision()">{{ guardandoMision() ? 'Guardando…' : 'Guardar misión' }}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+
+<!-- Misión completada -->
+@if (resultado(); as r) {
+  <div class="modal-overlay" (click)="resultado.set(null)">
+    <div class="modal-contenido celebracion" role="alertdialog" aria-modal="true" aria-labelledby="t-cele" (click)="$event.stopPropagation()">
+      <div class="cele-icono" aria-hidden="true">✓</div>
+      <h2 id="t-cele">¡Misión completada!</h2>
+      <p class="cele-titulo">{{ r.mision.titulo }}</p>
+      <p class="cele-xp">+{{ r.xpGanada }} XP</p>
+      @if (r.plan; as plan) {
+        @if (plan.diaCompleto) {
+          <div class="cele-fila">
+            <span class="cele-emoji" aria-hidden="true">🎊</span>
+            <div>
+              <strong>¡Día completado! Terminaste todas tus misiones.</strong>
+              @if (plan.definido && plan.horasExceso > 0) {
+                <small class="suave">El tiempo que cuidas también te cuida.</small>
+                <small class="suave">Cada paso que diste hoy merece celebrarse.</small>
+              } @else if (plan.completoAntes) {
+                <small class="suave">Te quedan {{ plan.horasSobrantes | number: '1.0-2' }} h libres. El tiempo que cuidas también te cuida.</small>
+              } @else {
+                <small class="suave">Cada paso cuenta. ¡Disfruta este logro!</small>
+              }
+            </div>
+          </div>
+        }
+      }
+      @if (r.insigniasNuevas.length) {
+        <canvas class="insignia-canvas" aria-label="Nueva insignia"></canvas>
+      }
+      @if (r.subioNivel) {
+        <div class="cele-fila cele-nivel"><span class="cele-emoji" aria-hidden="true">🎉</span><strong>¡Subiste al nivel {{ r.usuario.nivel }}!</strong></div>
+      }
+      @if (r.habitoFormado) {
+        <div class="cele-fila cele-habito"><span class="cele-emoji" aria-hidden="true">🌟</span><strong>¡Formaste un hábito de {{ juego.metaHabito }} días!</strong></div>
+      }
+      @if (r.rachaIncrementada) {
+        <div class="cele-fila"><span class="cele-emoji llama-racha" aria-hidden="true">🔥</span><strong>Racha de {{ r.usuario.racha }} {{ r.usuario.racha === 1 ? 'día' : 'días' }}</strong></div>
+      }
+      @for (i of r.insigniasNuevas; track i.id) {
+        <div class="cele-fila">
+          <img [src]="juego.imagenInsignia(i)" [alt]="i.nombre" class="cele-insignia-img">
+          <div><strong>Nueva insignia: {{ i.nombre }}</strong><small class="suave">{{ i.descripcion }}</small></div>
+        </div>
+      }
+      <button type="button" class="btn btn-primario btn-bloque" (click)="resultado.set(null)">Continuar</button>
+    </div>
+  </div>
+}
