@@ -1,0 +1,106 @@
+<!-- Ranking: tabla de posiciones y acceso a perfiles públicos de solo lectura -->
+<main class="contenido" id="contenido">
+  <div class="encabezado">
+    <div>
+      <h1>Ranking</h1>
+      <p class="suave">Las personas con más experiencia</p>
+    </div>
+  </div>
+
+  @if (errorRanking()) {
+    <div class="alerta" role="alert">{{ errorRanking() }} <button type="button" class="btn-enlace" (click)="cargarRanking()">Reintentar</button></div>
+  }
+
+  <div class="rejilla-dos">
+    <section class="tarjeta tabla-caja">
+      @if (cargandoRanking() && !ranking()) {
+        <div class="vacio" role="status">Cargando ranking…</div>
+      } @else {
+        <table class="tabla">
+          <thead><tr><th class="c-pos">#</th><th>Usuario</th><th>Nivel</th><th class="c-der">XP total</th></tr></thead>
+          <tbody>
+            @for (p of ranking()?.posiciones ?? []; track p.posicion) {
+              <tr [class.yo]="p.esYo">
+                <td class="c-pos"><span class="posicion" [class]="'pos-' + (p.posicion <= 3 ? p.posicion : 'n')">{{ p.posicion }}</span></td>
+                <td>
+                  <button type="button" class="ranking-perfil-boton" (click)="abrirPerfil(p)" [attr.aria-label]="'Ver perfil de ' + p.nombre">
+                    {{ p.nombre }}
+                  </button>@if (p.esYo) { <span class="suave"> (tú)</span> }
+                </td>
+                <td>Nivel {{ p.nivel }}</td>
+                <td class="c-der">{{ p.xp | number }}</td>
+              </tr>
+            } @empty {
+              <tr><td colspan="4" class="vacio">Todavía no hay personas en el ranking.</td></tr>
+            }
+          </tbody>
+        </table>
+      }
+    </section>
+
+    <aside class="lateral">
+      @if (ranking()?.miPosicion; as pos) {
+        <section class="tarjeta dato">
+          <p class="eyebrow">Tu posición</p>
+          <p class="dato-num">#{{ pos }}</p>
+          @if (miFila(); as yo) { <p class="dato-txt">Nivel {{ yo.nivel }} · {{ yo.xp | number }} XP</p> }
+          @if (xpParaSubir() !== null) {
+            <p class="suave chico">Te faltan {{ xpParaSubir() | number }} XP para el #{{ pos - 1 }}</p>
+          } @else if (pos === 1) {
+            <p class="suave chico">¡Vas en primer lugar!</p>
+          }
+        </section>
+      }
+    </aside>
+  </div>
+</main>
+
+@if (modalPerfil()) {
+  <div class="modal-overlay" (click)="cerrarPerfil()">
+    <div class="modal-contenido perfil-publico-modal" role="dialog" aria-modal="true" aria-labelledby="perfil-publico-titulo" (click)="$event.stopPropagation()">
+      <div class="modal-cabecera">
+        <h2 id="perfil-publico-titulo">Perfil público</h2>
+        <button type="button" class="btn-icono" (click)="cerrarPerfil()" aria-label="Cerrar">×</button>
+      </div>
+      @if (cargandoPerfil()) {
+        <div class="vacio" role="status">Cargando perfil…</div>
+      } @else if (errorPerfil()) {
+        <div class="alerta" role="alert">{{ errorPerfil() }}</div>
+      } @else if (perfilPublico(); as perfil) {
+        <div class="perfil-publico-cabecera">
+          <span [class]="'avatar-frame-wrapper avatar-size-xl ' + marcos.claseMarco(perfil.marco)">
+            <span class="avatar-core">
+              @if (perfil.foto) { <img [src]="perfil.foto" alt=""> }
+              @else { <span>{{ juego.iniciales(perfil.nombre) }}</span> }
+            </span>
+          </span>
+          <div>
+            <h3>{{ perfil.nombre }}</h3>
+            <span class="chip chip-xp">Nivel {{ perfil.nivel }}</span>
+          </div>
+        </div>
+
+        <div class="perfil-publico-datos">
+          <div><small>Experiencia</small><strong>{{ perfil.xp | number }} XP</strong></div>
+          <div><small>Racha actual</small><strong>{{ perfil.racha }} días</strong></div>
+        </div>
+
+        <section class="perfil-publico-insignias" aria-labelledby="insignias-publicas-titulo">
+          <h3 id="insignias-publicas-titulo">Insignias desbloqueadas</h3>
+          @if (perfil.insignias.length) {
+            <div class="perfil-publico-insignias-grid">
+              @for (insignia of perfil.insignias; track insignia.id) {
+                <div class="perfil-publico-insignia" [title]="insignia.descripcion">
+                  <img [src]="juego.imagenInsignia(insignia)" [alt]="insignia.nombre">
+                  <strong>{{ insignia.nombre }}</strong>
+                </div>
+              }
+            </div>
+          } @else {
+            <p class="suave chico">Todavía no hay insignias desbloqueadas.</p>
+          }
+        </section>
+      }
+    </div>
+  </div>
+}

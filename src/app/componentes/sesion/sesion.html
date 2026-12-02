@@ -1,0 +1,132 @@
+<!-- Pantalla de acceso -->
+<div class="auth">
+  <aside class="auth-marca">
+    <span class="ovalo ovalo-a" aria-hidden="true"></span>
+    <span class="ovalo ovalo-b" aria-hidden="true"></span>
+    <span class="ovalo ovalo-c" aria-hidden="true"></span>
+
+    <a routerLink="/" class="marca-fila" aria-label="Volver a la página informativa">
+      <img src="/logo.jpg" alt="" class="logo-img">
+      <span class="marca-nombre">Phonova</span>
+    </a>
+
+    <div class="auth-hero">
+      <h1>Convierte tus hábitos en misiones.</h1>
+      <p>Gana XP, sube de nivel y mantén tu racha.</p>
+      <ul class="auth-lista">
+        <li>Misiones con dificultad y XP</li>
+        <li>Insignias y ranking</li>
+        <li>Recordatorios por correo</li>
+      </ul>
+    </div>
+  </aside>
+
+  <section class="auth-panel">
+    <form class="auth-form" [formGroup]="form" (ngSubmit)="enviar()" novalidate>
+      @if (modo() === 'restablecer') {
+        <h2>Nueva contraseña</h2>
+        <p class="auth-sub">Elige una contraseña nueva para tu cuenta.</p>
+        @if (!token) {
+          <div class="alerta" role="alert">Este enlace no es válido. Pide uno nuevo desde “¿Olvidaste tu contraseña?”.</div>
+          <a routerLink="/acceso" class="btn btn-primario btn-bloque">Ir a iniciar sesión</a>
+        } @else {
+          <div class="campo">
+            <label for="r-contrasena">Contraseña nueva</label>
+            <input id="r-contrasena" type="password" formControlName="contrasena" autocomplete="new-password" placeholder="Mínimo 8 caracteres">
+            @if (form.controls.contrasena.touched && form.controls.contrasena.invalid) {
+              <small class="err">Debe tener entre 8 y 72 caracteres.</small>
+            }
+          </div>
+          <div class="campo">
+            <label for="r-repetir">Repite la contraseña</label>
+            <input id="r-repetir" type="password" formControlName="repetir" autocomplete="new-password">
+            @if (noCoinciden) { <small class="err">Las contraseñas no coinciden.</small> }
+          </div>
+          @if (error()) { <div class="alerta" role="alert">{{ error() }}</div> }
+          <button type="submit" class="btn btn-primario btn-bloque" [disabled]="cargando()">{{ cargando() ? 'Guardando…' : 'Cambiar contraseña' }}</button>
+          <p class="cambio-modo"><a routerLink="/acceso" class="btn-enlace">Volver a iniciar sesión</a></p>
+        }
+      } @else {
+      <h2>{{ modo() === 'login' ? 'Iniciar sesión' : modo() === 'registro' ? 'Crear cuenta' : 'Recupera tu acceso' }}</h2>
+      <p class="auth-sub">{{ modo() === 'login' ? 'Bienvenido de nuevo' : modo() === 'registro' ? 'Empieza tu aventura' : 'Te enviaremos un enlace a tu correo' }}</p>
+
+      @if (modo() === 'registro') {
+        <div class="campo">
+          <label for="a-nombre">Nombre</label>
+          <input id="a-nombre" type="text" formControlName="nombre" placeholder="Tu nombre" autocomplete="name" maxlength="80">
+          @if (form.controls.nombre.touched && form.controls.nombre.invalid) {
+            <small class="err">Escribe tu nombre.</small>
+          }
+        </div>
+      }
+
+      <div class="campo">
+        <label for="a-correo">Correo</label>
+        <input id="a-correo" type="email" formControlName="correo" placeholder="correo&#64;ejemplo.com" autocomplete="email" maxlength="120">
+        @if (form.controls.correo.touched && form.controls.correo.invalid) {
+          <small class="err">Escribe un correo válido.</small>
+        }
+      </div>
+
+      @if (modo() !== 'olvide') {
+      <div class="campo">
+        <label for="a-contrasena">Contraseña</label>
+        <input id="a-contrasena" type="password" formControlName="contrasena" placeholder="••••••••"
+               [autocomplete]="modo() === 'login' ? 'current-password' : 'new-password'">
+        @if (modo() === 'registro') {
+          <small [class.err]="form.controls.contrasena.touched && form.controls.contrasena.invalid"
+                 [class.suave]="!(form.controls.contrasena.touched && form.controls.contrasena.invalid)">Mínimo 8 caracteres</small>
+        } @else if (form.controls.contrasena.touched && form.controls.contrasena.invalid) {
+          <small class="err">Escribe tu contraseña.</small>
+        }
+        @if (modo() === 'login') {
+          <button type="button" class="btn-enlace olvide" (click)="cambiarModo('olvide')">¿Olvidaste tu contraseña?</button>
+        }
+      </div>
+      }
+
+      @if (modo() === 'registro') {
+        <label class="check">
+          <input type="checkbox" formControlName="aceptoPrivacidad">
+          <span>Acepto el
+            <button type="button" class="btn-enlace" (click)="legal.abrirPrivacidad()">aviso de privacidad</button> y los
+            <button type="button" class="btn-enlace" (click)="legal.abrirTerminos()">términos</button></span>
+        </label>
+        @if (form.controls.aceptoPrivacidad.touched && form.controls.aceptoPrivacidad.invalid) {
+          <small class="err">Debes aceptar para crear tu cuenta.</small>
+        }
+      }
+
+      @if (error()) {
+        <div class="alerta" role="alert">{{ error() }}</div>
+      }
+      @if (enviado()) {
+        <div class="alerta alerta-info" role="status">{{ enviado() }}</div>
+      }
+
+      <button type="submit" class="btn btn-primario btn-bloque" [disabled]="cargando()">
+        @if (cargando()) { Un momento… }
+        @else { {{ modo() === 'login' ? 'Entrar' : modo() === 'registro' ? 'Crear cuenta y continuar' : 'Enviar enlace' }} }
+      </button>
+
+      <p class="cambio-modo">
+        @if (modo() === 'olvide') {
+          <button type="button" class="btn-enlace" (click)="cambiarModo('login')">← Volver a iniciar sesión</button>
+        } @else if (modo() === 'login') {
+          ¿No tienes cuenta? <button type="button" class="btn-enlace" (click)="cambiarModo('registro')">Crear cuenta</button>
+        } @else {
+          ¿Ya tienes cuenta? <button type="button" class="btn-enlace" (click)="cambiarModo('login')">Iniciar sesión</button>
+        }
+      </p>
+      }
+    </form>
+
+    @if (modo() !== 'restablecer') {
+      <p class="enlaces-legales">
+        <button type="button" class="btn-enlace" (click)="legal.abrirPrivacidad()">Aviso de privacidad</button>
+        <span aria-hidden="true">·</span>
+        <button type="button" class="btn-enlace" (click)="legal.abrirTerminos()">Términos y condiciones</button>
+      </p>
+    }
+  </section>
+</div>

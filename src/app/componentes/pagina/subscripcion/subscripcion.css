@@ -1,0 +1,21 @@
+/* Estilos de la pantalla de suscripción */
+.centro { max-width: 560px; margin: 0 auto; padding: 40px 20px 60px; display: grid; justify-items: center; gap: 10px; }
+.titulo-centro { font-size: 1.9rem; letter-spacing: -.02em; text-align: center; }
+.subtitulo-centro { text-align: center; margin-bottom: 14px; }
+.plan { width: 100%; max-width: 400px; display: grid; gap: 14px; }
+.plan-estado { text-align: center; justify-items: center; padding: 36px 24px; }
+.precio strong { font-size: 2.75rem; letter-spacing: -.03em; }
+.precio span { color: var(--texto-3); font-weight: 600; }
+.lista-check { list-style: none; padding: 0; display: grid; gap: 10px; }
+.lista-check li { display: flex; gap: 10px; align-items: center; }
+.lista-check li::before { content: "✓"; display: inline-grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--crema); color: var(--naranja); font-size: .8rem; font-weight: 800; }
+.nota { font-size: .8125rem; }
+.aceptacion-terminos { display: flex; align-items: center; gap: 8px; }
+.aceptacion-terminos label { display: flex; align-items: center; gap: 8px; font-size: .8125rem; cursor: pointer; }
+.aceptacion-terminos input { width: 16px; height: 16px; margin: 0; accent-color: var(--naranja); }
+.spinner { width: 36px; height: 36px; border: 4px solid var(--crema); border-top-color: var(--naranja); border-radius: 50%; animation: gira .8s linear infinite; }
+@keyframes gira { to { transform: rotate(360deg); } }
+
+.plan-estado .cele-icono { animation: aparece .5s cubic-bezier(.2, 1.4, .4, 1) both; }
+@keyframes aparece { from { transform: scale(.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.volver { justify-self: start; font-size: .875rem; }

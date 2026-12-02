@@ -1,0 +1,55 @@
+/* Estilos de la página informativa: encabezado, hero con burbujas, secciones y animaciones de entrada */
+:host { display: block; min-height: 100vh; }
+a.marca-fila { color: inherit; text-decoration: none; }
+a.btn { text-decoration: none; }
+
+.inf-barra { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 20px; padding: 10px 24px; background: #fff; border-bottom: 1px solid var(--borde); }
+.inf-enlaces { display: flex; gap: 18px; flex: 1; font-size: .9rem; font-weight: 600; }
+.inf-enlaces a { color: var(--texto-2); text-decoration: none; }
+.inf-enlaces a:hover { color: var(--naranja); }
+.inf-acciones { display: flex; align-items: center; gap: 10px; }
+
+main { max-width: 1100px; margin: 0 auto; padding: 0 24px 40px; }
+.inf-aviso { margin-top: 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 18px; border-radius: var(--radio-m); background: var(--crema); color: var(--naranja-oscuro); font-weight: 600; }
+
+.inf-hero { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: center; padding: 56px 0 40px; }
+.inf-hero h1 { font-size: 2.8rem; line-height: 1.08; letter-spacing: -.03em; margin: 8px 0 14px; max-width: 14ch; }
+.inf-sub { font-size: 1.1rem; color: var(--texto-2); max-width: 40ch; }
+.inf-botones { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 24px; }
+.inf-hero-arte { position: relative; height: 340px; border-radius: 28px; overflow: hidden; background: var(--naranja); }
+.inf-lienzo { position: absolute; inset: 0; width: 100%; height: 100%; }
+.inf-tarjeta-flota { position: absolute; left: 24px; right: 24px; bottom: 24px; display: grid; gap: 8px; padding: 16px; border-radius: var(--radio-m); background: #fff; box-shadow: 0 10px 30px rgba(28, 25, 23, .25); animation: flota 5s ease-in-out infinite alternate; }
+
+.inf-seccion { padding: 40px 0; scroll-margin-top: 70px; }
+.inf-seccion h2 { font-size: 1.75rem; letter-spacing: -.02em; margin-bottom: 20px; }
+.inf-pasos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.inf-pasos article { display: grid; gap: 8px; align-content: start; }
+.inf-num { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--naranja); color: #fff; font-weight: 800; }
+.inf-plan { max-width: 400px; display: grid; gap: 14px; }
+.precio strong { font-size: 2.75rem; letter-spacing: -.03em; }
+.precio span { color: var(--texto-3); font-weight: 600; }
+.lista-check { list-style: none; padding: 0; display: grid; gap: 10px; }
+.lista-check li { display: flex; gap: 10px; align-items: center; }
+.lista-check li::before { content: "✓"; display: inline-grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--crema); color: var(--naranja); font-size: .8rem; font-weight: 800; }
+
+.inf-nosotros { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: center; }
+.inf-nosotros h3 { margin: 18px 0 6px; font-size: 1.05rem; }
+.inf-datos { line-height: 1.7; }
+.inf-imagen { width: 100%; height: auto; border-radius: 28px; }
+
+/* Entrada suave de los bloques al aparecer en pantalla */
+.rev { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s ease; }
+.rev.visto { opacity: 1; transform: none; }
+@keyframes flota { from { transform: translateY(0); } to { transform: translateY(-8px); } }
+
+@media (max-width: 900px) {
+  .inf-hero, .inf-nosotros { grid-template-columns: 1fr; }
+  .inf-hero h1 { font-size: 2.1rem; max-width: none; }
+  .inf-pasos { grid-template-columns: 1fr; }
+  .inf-enlaces { display: none; }
+  .inf-barra { justify-content: space-between; padding: 10px 14px; }
+  .inf-hero-arte { height: 260px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rev { opacity: 1; transform: none; }
+}

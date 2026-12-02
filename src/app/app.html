@@ -1,0 +1,221 @@
+<!-- Estructura general: barra superior (solo dentro de la app), router-outlet y ventanas compartidas -->
+@if (conBarra()) {
+  <header class="barra">
+    <a routerLink="/" class="marca-fila" aria-label="Ir a la página informativa">
+      <img src="/logo.jpg" alt="Phonova" class="logo-img"><span class="marca-nombre">{{ juego.appNombre }}</span>
+    </a>
+
+    @if (auth.tieneAcceso()) {
+      <nav class="tabs" aria-label="Menú principal">
+        @for (item of menu(); track item.ruta) {
+          <a class="tab" [routerLink]="item.ruta" routerLinkActive="activa">{{ item.etiqueta }}</a>
+        }
+      </nav>
+      @if (usuario(); as u) {
+        <a routerLink="/perfil" class="chip-usuario" aria-label="Ir a mi perfil">
+          <span [class]="'avatar-frame-wrapper avatar-size-s ' + marcos.claseMarco(u.marco)">
+            <span class="avatar-core">
+              @if (u.foto) { <img [src]="u.foto" alt=""> }
+              @else { <span>{{ iniciales() }}</span> }
+            </span>
+          </span>
+          <span class="chip-nombre">{{ nombreCorto() }}</span>
+        </a>
+      }
+    } @else {
+      <span class="barra-espacio"></span>
+    }
+    <button type="button" class="btn-enlace" (click)="cerrarSesion()">Cerrar sesión</button>
+  </header>
+}
+
+<router-outlet />
+
+@if (conBarra()) {
+  @if (mostrarPieLegal()) {
+    <footer class="pie-legal">
+      <button type="button" class="btn-enlace" (click)="legal.abrirPrivacidad()">Aviso de privacidad</button>
+      <span aria-hidden="true">·</span>
+      <button type="button" class="btn-enlace" (click)="legal.abrirTerminos()">Términos y condiciones</button>
+    </footer>
+  }
+}
+
+<!-- Confirmación (eliminar, cancelar suscripción, activar/desactivar cuenta) -->
+@if (confirmar.actual(); as c) {
+  <div class="modal-overlay" (click)="confirmar.cerrar()">
+    <div class="modal-contenido modal-chico" role="alertdialog" aria-modal="true" aria-labelledby="t-conf" (click)="$event.stopPropagation()">
+      <h2 id="t-conf">{{ c.titulo }}</h2>
+      <p class="suave">{{ c.texto }}</p>
+      @if (c.motivo) {
+        <div class="campo">
+          <label for="c-motivo">Motivo (opcional, se envía por correo)</label>
+          <textarea id="c-motivo" rows="3" maxlength="300" [value]="confirmar.motivo()" (input)="confirmar.motivo.set($any($event.target).value)"></textarea>
+        </div>
+      }
+      <div class="modal-acciones">
+        <button type="button" class="btn btn-sec" (click)="confirmar.cerrar()" [disabled]="confirmar.procesando()">Volver</button>
+        <button type="button" class="btn" [class.btn-peligro]="c.peligro" [class.btn-primario]="!c.peligro" (click)="confirmar.ejecutar()" [disabled]="confirmar.procesando()">
+          {{ confirmar.procesando() ? 'Un momento…' : c.boton }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+<!-- Avisos -->
+<div class="avisos" role="status" aria-live="polite">
+  @for (aviso of feedback.avisos(); track aviso.id) {
+    <div class="aviso" [class]="'aviso-' + aviso.tipo">
+      <span>{{ aviso.mensaje }}</span>
+      <button type="button" class="aviso-cerrar" (click)="feedback.descartar(aviso.id)" aria-label="Cerrar aviso">×</button>
+    </div>
+  }
+</div>
+
+<!-- Términos y Condiciones / Aviso de Privacidad -->
+@if (legal.documentoActivo(); as doc) {
+  <div class="modal-overlay" (click)="legal.cerrar()">
+    <div class="modal-contenido legal" role="dialog" aria-modal="true" aria-labelledby="titulo-legal"
+         (click)="$event.stopPropagation()" (keydown.escape)="legal.cerrar()">
+      <div class="modal-cabecera">
+        <h2 id="titulo-legal">{{ doc === 'terminos' ? 'Términos y Condiciones' : 'Aviso de Privacidad' }}</h2>
+        <button type="button" class="btn-icono" (click)="legal.cerrar()" aria-label="Cerrar">
+          ×
+        </button>
+      </div>
+
+      <div class="legal-cuerpo">
+        <p class="texto-suave">Última actualización: 28 de noviembre de 2026</p>
+
+        @if (doc === 'terminos') {
+          <h3>TÉRMINOS Y CONDICIONES DE USO</h3>
+          <p>Estos Términos regulan el acceso y uso de {{ juego.appNombre }}, una aplicación web de seguimiento de misiones y hábitos que ofrece funciones de progreso, niveles, insignias, rachas y ranking. Al crear una cuenta o utilizar el servicio, aceptas estos Términos. Si no estás de acuerdo, no debes utilizar las funciones que requieren una cuenta.</p>
+
+          <h3>1. Elegibilidad y cuenta</h3>
+          <p>El servicio está dirigido a personas adultas. Si eres menor de edad, solo puedes utilizarlo con autorización y supervisión de tu madre, padre o tutor, quien debe revisar estos Términos y el Aviso de Privacidad.</p>
+          <p>Para registrarte debes proporcionar un nombre, un correo válido y una contraseña que cumpla los requisitos indicados en el formulario. Mantén tus credenciales confidenciales, no compartas tu cuenta y avísanos si detectas un acceso no autorizado. Eres responsable de la actividad realizada desde tu cuenta, salvo cuando la ley disponga otra cosa. La información de cuenta debe ser veraz y mantenerse actualizada.</p>
+
+          <h3>2. Acceso y suscripción</h3>
+          <ul>
+            <li>El acceso a las funciones principales cuesta <strong>$299 MXN por mes</strong>. El pago se procesa mediante PayPal y el acceso se activa cuando PayPal confirma la operación.</li>
+            <li>Cada pago confirmado habilita el acceso por un mes desde la fecha del pago. La suscripción <strong>no se renueva automáticamente</strong>: al terminar el periodo, puedes volver a contratarla si deseas continuar.</li>
+            <li>La suscripción habilita el acceso al servicio; no permite comprar XP, niveles, rachas ni insignias.</li>
+          </ul>
+          <p>Los pagos y la información financiera que proporciones directamente se procesan conforme a las condiciones y políticas de PayPal. {{ juego.appNombre }} no recibe ni almacena los datos de tu tarjeta o contraseña de PayPal.</p>
+
+          <h3>3. Cancelación</h3>
+          <p>Puedes cancelar desde la sección <em>Perfil</em> mientras la suscripción esté activa. Al cancelar conservas el acceso hasta el final del periodo ya pagado y no se generarán cargos automáticos posteriores. Cuando termine ese periodo, puedes volver a contratar el servicio. La cancelación no elimina por sí misma tu cuenta ni tus datos; para solicitudes sobre datos personales consulta la sección 6 y el Aviso de Privacidad.</p>
+
+          <h3>4. Uso permitido y obligaciones del usuario</h3>
+          <p>Te comprometes a utilizar el servicio conforme a la ley y a estos Términos. No debes:</p>
+          <ul>
+            <li>Acceder sin autorización a cuentas, sistemas o información de otras personas.</li>
+            <li>Interferir con el funcionamiento del servicio, evadir sus controles o introducir código malicioso.</li>
+            <li>Manipular misiones, cumplimientos, XP, niveles, rachas, insignias o el ranking, ni utilizar la aplicación para actividades ilícitas.</li>
+            <li>Ingresar contenido ilícito, datos de otras personas sin autorización o información sensible que no sea necesaria para el servicio.</li>
+          </ul>
+          <p>Eres responsable del contenido que agregues, incluidas las misiones y sus descripciones. Cada misión puede otorgar XP una vez por día y el progreso se calcula con las reglas de la aplicación; no puedes modificar manualmente tu XP, nivel o racha. Si incumples estos Términos, podremos revisar el caso y aplicar las medidas previstas en la sección 9.</p>
+
+          <h3>5. Contenido, ranking y perfil público</h3>
+          <p>El ranking muestra tu nombre, nivel y XP a las personas con acceso a la aplicación. Al abrir tu perfil desde el ranking, también se muestran tu foto, marco, racha actual e insignias desbloqueadas. Tus misiones, correo, horas libres, suscripción y pagos no se muestran a otros usuarios. Al usar estas funciones, reconoces que la información indicada será visible para quienes tengan acceso al ranking.</p>
+          <p>Conservas los derechos que te correspondan sobre el contenido que aportes. Nos autorizas a alojarlo, procesarlo y mostrarlo únicamente en la medida necesaria para operar y prestar las funciones de {{ juego.appNombre }}. Podemos retirar contenido o misiones que infrinjan estos Términos o afecten el funcionamiento del servicio, respetando la ley aplicable.</p>
+
+          <h3>6. Privacidad y derechos sobre tus datos</h3>
+          <p>El Aviso de Privacidad describe qué datos tratamos, para qué los utilizamos, con quién pueden compartirse, cómo los protegemos y durante cuánto tiempo se conservan. Puedes consultar ese aviso desde esta ventana. Asimismo, puedes ejercer tus derechos de Acceso, Rectificación, Cancelación y Oposición (ARCO):</p>
+          <ul>
+            <li><strong>Acceso:</strong> conocer qué datos personales tenemos y cómo los utilizamos.</li>
+            <li><strong>Rectificación:</strong> corregir datos inexactos, incompletos o desactualizados.</li>
+            <li><strong>Cancelación:</strong> solicitar que eliminemos tus datos cuando proceda; podremos conservar o bloquear los que debamos mantener por obligación legal.</li>
+            <li><strong>Oposición:</strong> pedir que dejemos de tratar tus datos para finalidades específicas cuando sea aplicable.</li>
+          </ul>
+          <p>Para presentar una solicitud, escribe a <a href="mailto:a23300747&#64;ceti.mx">a23300747&#64;ceti.mx</a> e indica tu nombre, el correo asociado a tu cuenta, el derecho que deseas ejercer, los datos a los que se refiere y cualquier información que ayude a localizarlos. Por seguridad, podremos pedirte que acredites tu identidad. Te comunicaremos la determinación dentro de los plazos previstos por la legislación aplicable (como regla general, 20 días hábiles) y, si procede, haremos efectivo el derecho dentro de los 15 días hábiles siguientes; estos plazos podrán ampliarse una vez cuando la ley lo permita y te lo informaremos. También puedes solicitar la revocación de tu consentimiento o la limitación del uso o divulgación de tus datos, conforme al Aviso de Privacidad.</p>
+
+          <h3>7. Propiedad intelectual</h3>
+          <p>El código, diseño, nombre, logotipos y demás elementos de {{ juego.appNombre }} pertenecen a sus respectivos titulares y están protegidos por las normas aplicables. Estos Términos no te transfieren derechos de propiedad intelectual sobre ellos. No puedes copiarlos, modificarlos, distribuirlos o utilizarlos fuera de lo permitido por la ley sin autorización del titular correspondiente.</p>
+
+          <h3>8. Servicios de terceros y disponibilidad</h3>
+          <p>Algunas funciones dependen de proveedores externos, como PayPal y Google, que se rigen también por sus propios términos y avisos. Procuramos mantener {{ juego.appNombre }} disponible, pero pueden ocurrir interrupciones por mantenimiento, fallas técnicas o causas fuera de nuestro control. No garantizamos disponibilidad ininterrumpida ni el funcionamiento de servicios de terceros; esto no limita los derechos irrenunciables que te reconozca la ley.</p>
+
+          <h3>9. Suspensión o terminación del acceso</h3>
+          <p>Podremos limitar o suspender el acceso si es necesario para proteger la seguridad del servicio o de sus usuarios, atender una obligación legal o responder a un incumplimiento de estos Términos, procurando informarte cuando sea posible y conforme a la ley. La suspensión del acceso no elimina los derechos que te correspondan ni las obligaciones legales de conservación de información.</p>
+
+          <h3>10. Modificaciones a estos Términos</h3>
+          <p>Podremos modificar estos Términos por cambios legales, técnicos o de las funciones del servicio. Publicaremos la versión vigente en esta sección e indicaremos su fecha de actualización. Cuando un cambio afecte de manera relevante el servicio o tus derechos, procuraremos avisarte por correo o mediante un aviso visible en la aplicación. El uso posterior del servicio se regirá por la versión vigente, sin perjuicio de los derechos que te reconozca la ley.</p>
+
+          <h3>11. Responsabilidad y ley aplicable</h3>
+          <p>En la medida permitida por la ley, no somos responsables por daños derivados de interrupciones, fallas o decisiones de proveedores externos que estén fuera de nuestro control razonable. Ninguna disposición de estos Términos excluye o limita responsabilidades que legalmente no puedan excluirse ni los derechos irrenunciables de las personas usuarias. Estos Términos se interpretan conforme a la legislación aplicable en México.</p>
+
+          <h3>12. Contacto y soporte</h3>
+          <p>Para soporte, dudas sobre estos Términos o solicitudes relacionadas con tus datos personales, escribe a <a href="mailto:a23300747&#64;ceti.mx">a23300747&#64;ceti.mx</a>.</p>
+          <p class="legal-cambio"><button type="button" class="btn-enlace" (click)="legal.abrirPrivacidad()">Ver Aviso de Privacidad</button></p>
+        } @else {
+          <h3>1. Responsable y contacto</h3>
+          <p>El responsable del tratamiento es el equipo desarrollador de {{ juego.appNombre }}. Para asuntos de privacidad, solicitudes ARCO o dudas sobre tus datos, escribe a <a href="mailto:a23300747&#64;ceti.mx">a23300747&#64;ceti.mx</a>.</p>
+
+          <h3>2. Datos personales que tratamos</h3>
+          <ul>
+            <li><strong>Cuenta:</strong> nombre, correo y contraseña, que se almacena como hash y no en texto legible.</li>
+            <li><strong>Perfil:</strong> fotografía y marco seleccionado.</li>
+            <li><strong>Uso y progreso:</strong> títulos, descripciones y dificultad de tus misiones; fechas de creación y cumplimiento; horas libres que registres; XP, nivel, rachas, hábitos e insignias.</li>
+            <li><strong>Suscripción y pagos:</strong> estado de la suscripción, fechas de acceso y datos de cada operación, como identificador de orden de PayPal, monto, moneda y estado. No recibimos ni almacenamos los datos de tu tarjeta o contraseña de PayPal.</li>
+            <li><strong>Google Calendar, si lo conectas:</strong> correo de Google y token de autorización para crear o actualizar eventos de días cumplidos. La sincronización comprende los días cumplidos de los últimos 30 días; no leemos el contenido de tus otros eventos.</li>
+            <li><strong>Datos técnicos:</strong> dirección IP usada temporalmente por el servidor, en memoria, para limitar intentos repetidos; y token de sesión guardado en el almacenamiento local de tu navegador.</li>
+          </ul>
+          <p>No solicitamos datos personales sensibles. Evita incluir información sensible en tu nombre, fotografía o contenido de tus misiones. El servicio está dirigido a personas adultas; si eres menor de edad, úsalo únicamente con autorización y supervisión de tu madre, padre o tutor.</p>
+
+          <h3>3. Finalidades del tratamiento</h3>
+          <ul>
+            <li>Crear y administrar tu cuenta, autenticarte y mantener segura tu sesión.</li>
+            <li>Procesar pagos, activar tu acceso mensual, mostrar el estado de la suscripción y gestionar su cancelación.</li>
+            <li>Registrar misiones y cumplimientos; calcular y mostrar tu progreso, XP, nivel, hábitos, rachas e insignias.</li>
+            <li>Preparar tu calendario y plan diario con base en tus misiones y horas libres.</li>
+            <li>Mostrar el ranking y el perfil público descrito en la sección 4, y permitir el uso de marcos de perfil.</li>
+            <li>Enviarte mensajes operativos del servicio, como bienvenida, recordatorios, avisos de insignias, hábitos o rachas, confirmaciones de pago o cancelación, restablecimiento o cambio de contraseña y avisos de moderación.</li>
+            <li>Sincronizar días cumplidos con Google Calendar cuando conectes esa función.</li>
+            <li>Administrar el servicio, atender solicitudes, prevenir fraude o manipulación y cumplir obligaciones legales o requerimientos de autoridad competente.</li>
+          </ul>
+          <p>No usamos los datos para publicidad o mercadotecnia. Si en el futuro proponemos una finalidad incompatible o adicional que requiera consentimiento, te lo solicitaremos antes de aplicarla.</p>
+
+          <h3>4. Visibilidad para otros usuarios</h3>
+          <p>El ranking muestra tu nombre, nivel y XP. Al abrir tu perfil público se muestran también tu fotografía, marco, racha actual e insignias desbloqueadas. No se muestran a otros usuarios tu correo, misiones, horas libres, suscripción ni pagos.</p>
+
+          <h3>5. Proveedores y transferencias</h3>
+          <ul>
+            <li><strong>PayPal:</strong> procesa el pago y comunica su resultado. Los datos que proporciones directamente a PayPal se rigen por su aviso de privacidad.</li>
+            <li><strong>Servicio de correo:</strong> el proveedor SMTP configurado para la aplicación recibe el correo y el contenido necesario para entregarte mensajes del servicio.</li>
+            <li><strong>Google:</strong> si conectas Calendar, se utiliza la API para crear o actualizar eventos con tus días cumplidos. El uso de datos obtenidos mediante las APIs de Google se limita a ofrecer esta función y se sujeta a la Política de Datos de Usuario de los Servicios de API de Google, incluidos sus requisitos de uso limitado.</li>
+            <li><strong>Alojamiento y base de datos:</strong> el proveedor contratado para operar la aplicación almacena los datos necesarios para prestar el servicio.</li>
+          </ul>
+          <p>No vendemos tus datos ni los compartimos para publicidad. Los proveedores pueden procesar información fuera de México conforme a sus operaciones y políticas. También podremos comunicarla a autoridades cuando exista una obligación legal.</p>
+
+          <h3>6. Consentimiento</h3>
+          <p>El tratamiento de los datos necesarios permite crear tu cuenta y prestarte el servicio que solicitas. La conexión con Google Calendar es opcional y requiere que autorices los permisos en la pantalla de Google. Puedes desconectarla desde la aplicación o revocar el acceso desde tu cuenta de Google.</p>
+
+          <h3>7. Derechos ARCO, revocación y limitación</h3>
+          <p>Puedes solicitar acceso a tus datos, rectificación de datos inexactos o incompletos, cancelación cuando proceda y oponerte a finalidades específicas. También puedes revocar tu consentimiento y solicitar que se limite el uso o divulgación de tus datos, considerando que ello puede impedirnos ofrecer funciones que los requieren.</p>
+          <p>Envía tu solicitud a <a href="mailto:a23300747&#64;ceti.mx">a23300747&#64;ceti.mx</a> e indica tu nombre, el correo asociado a tu cuenta, el derecho que deseas ejercer, los datos relacionados y cualquier información que ayude a localizarlos. Podremos pedirte que acredites tu identidad. Responderemos dentro de los plazos previstos por la legislación aplicable (como regla general, 20 días hábiles para comunicar la determinación y, si procede, 15 días hábiles para hacerla efectiva); estos plazos podrán ampliarse una vez cuando la ley lo permita y te lo informaremos.</p>
+          <p>Puedes actualizar los datos de perfil que la aplicación permita editar y desconectar Google Calendar desde sus opciones. Si solicitas la cancelación, atenderemos la solicitud conforme a la ley: algunos registros, como los de pago, pueden conservarse durante el plazo que exijan obligaciones legales o para atender responsabilidades; cuando corresponda, se bloquearán y posteriormente se suprimirán.</p>
+          <p>Si consideras que tu solicitud no fue atendida, puedes acudir a la autoridad mexicana competente en protección de datos personales en posesión de particulares.</p>
+
+          <h3>8. Conservación y seguridad</h3>
+          <p>Conservamos los datos mientras exista tu cuenta y, después, durante los plazos necesarios para cumplir obligaciones legales o resolver reclamaciones. Aplicamos medidas razonables, como almacenar contraseñas mediante hash, usar tokens de sesión con vigencia de 8 horas, verificar la cuenta y sus permisos en las solicitudes protegidas y validar datos en el servidor. Ninguna medida elimina todos los riesgos; si ocurre una vulneración que afecte significativamente tus derechos, te informaremos conforme a la ley.</p>
+
+          <h3>9. Almacenamiento en tu navegador</h3>
+          <p>La sesión se mantiene mediante un token en el almacenamiento local del navegador, no mediante una cookie de sesión de la aplicación. El token vence a las 8 horas y se elimina cuando cierras sesión. Protege el acceso a tu dispositivo y evita usar una sesión abierta en equipos compartidos.</p>
+
+          <h3>10. Cambios al aviso</h3>
+          <p>Podemos actualizar este aviso por cambios legales, del servicio o de nuestras prácticas. Publicaremos aquí la versión vigente con su fecha de actualización y te avisaremos por correo o dentro de la aplicación cuando corresponda. Si cambiamos las finalidades y la ley requiere nuevo consentimiento, te lo solicitaremos.</p>
+
+          <h3>11. Contacto</h3>
+          <p>Para consultas o solicitudes sobre privacidad, escribe a <a href="mailto:a23300747&#64;ceti.mx">a23300747&#64;ceti.mx</a>.</p>
+
+          <p class="legal-cambio"><button type="button" class="btn-enlace" (click)="legal.abrirTerminos()">Ver Términos y Condiciones</button></p>
+        }
+      </div>
+
+      <div class="modal-acciones">
+        <button type="button" class="btn btn-primario" (click)="legal.cerrar()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+}
