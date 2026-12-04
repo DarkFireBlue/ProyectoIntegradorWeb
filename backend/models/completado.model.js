@@ -17,7 +17,7 @@ async function estadisticas(usuarioId, con = db) {
         [usuarioId]
     );
     const [formados] = await con.query(
-        'SELECT COUNT(*) AS total FROM misiones WHERE usuario_id = ? AND habito_formado_en IS NOT NULL',
+        'SELECT COUNT(*) AS total FROM misiones WHERE usuario_id = ? AND eliminada = 0 AND habito_formado_en IS NOT NULL',
         [usuarioId]
     );
     const f = filas[0];
@@ -38,7 +38,7 @@ async function diasEnRango(usuarioId, desde, hasta) {
 
 async function misionesCreadasHasta(usuarioId, hasta) {
     const [filas] = await db.query(
-        "SELECT DATE_FORMAT(creado_en, '%Y-%m-%d') AS fecha FROM misiones WHERE usuario_id = ? AND creado_en < DATE_ADD(?, INTERVAL 1 DAY)",
+        "SELECT DATE_FORMAT(creado_en, '%Y-%m-%d') AS fecha FROM misiones WHERE usuario_id = ? AND eliminada = 0 AND creado_en < DATE_ADD(?, INTERVAL 1 DAY)",
         [usuarioId, hasta]
     );
     return filas.map(f => f.fecha);

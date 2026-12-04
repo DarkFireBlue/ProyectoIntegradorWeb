@@ -36,7 +36,7 @@ async function pendientesDelDia(usuarioId, fecha) {
     const [filas] = await db.query(
         `SELECT m.id, m.titulo, m.dificultad FROM misiones m
          LEFT JOIN completados c ON c.mision_id = m.id AND c.fecha = ?
-         WHERE m.usuario_id = ? AND c.id IS NULL ORDER BY m.id`,
+        WHERE m.usuario_id = ? AND m.eliminada = 0 AND c.id IS NULL ORDER BY m.id`,
         [fecha, usuarioId]
     );
     return filas;

@@ -116,6 +116,7 @@ CREATE TABLE IF NOT EXISTS `misiones` (
   `mejor_racha` int NOT NULL DEFAULT '0',
   `ultima_fecha_cumplida` date DEFAULT NULL,
   `habito_formado_en` datetime DEFAULT NULL,
+  `eliminada` tinyint(1) NOT NULL DEFAULT '0',
   `creado_en` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `actualizado_en` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
