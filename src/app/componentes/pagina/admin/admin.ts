@@ -10,6 +10,8 @@ import { FeedbackService } from '../../../servicios/feedback.service';
 import { GamificacionService } from '../../../servicios/gamificacion.service';
 
 type PestanaAdmin = 'usuarios' | 'misiones';
+type FiltroDificultad = 'todas' | MisionAdmin['dificultad'];
+type FiltroFechaCreacion = 'todas' | '7dias' | '30dias';
 
 @Component({
   selector: 'app-admin',
@@ -26,6 +28,8 @@ export class Admin implements OnInit {
 
   protected readonly pestanaAdmin = signal<PestanaAdmin>('usuarios');
   protected readonly busqueda = signal('');
+  protected readonly filtroDificultad = signal<FiltroDificultad>('todas');
+  protected readonly filtroFechaCreacion = signal<FiltroFechaCreacion>('todas');
   protected readonly usuariosAdmin = signal<UsuarioAdmin[]>([]);
   protected readonly misionesAdmin = signal<MisionAdmin[]>([]);
   protected readonly cargandoAdmin = signal(false);
@@ -37,7 +41,14 @@ export class Admin implements OnInit {
   });
   protected readonly misionesFiltradas = computed(() => {
     const q = this.normalizar(this.busqueda());
-    return this.misionesAdmin().filter(m => !q || this.normalizar(`${m.titulo} ${m.usuarioNombre} ${m.usuarioCorreo}`).includes(q));
+    const dificultad = this.filtroDificultad();
+    const periodo = this.filtroFechaCreacion();
+    const limiteFecha = periodo === 'todas' ? null : Date.now() - (periodo === '7dias' ? 7 : 30) * 24 * 60 * 60 * 1000;
+    return this.misionesAdmin().filter(m =>
+      (!q || this.normalizar(`${m.titulo} ${m.usuarioNombre} ${m.usuarioCorreo}`).includes(q)) &&
+      (dificultad === 'todas' || m.dificultad === dificultad) &&
+      (limiteFecha === null || new Date(m.creadaEn).getTime() >= limiteFecha)
+    );
   });
 
   protected cargarAdmin(): void {
@@ -56,6 +67,8 @@ export class Admin implements OnInit {
   protected cambiarPestanaAdmin(p: PestanaAdmin): void {
     this.pestanaAdmin.set(p);
     this.busqueda.set('');
+    this.filtroDificultad.set('todas');
+    this.filtroFechaCreacion.set('todas');
   }
 
   protected esMiCuenta(u: UsuarioAdmin): boolean {

@@ -16,6 +16,31 @@
            aria-label="Buscar">
   </div>
 
+  @if (pestanaAdmin() === 'misiones') {
+    <div class="filtros-rapidos">
+      <div class="grupo-filtros" role="group" aria-label="Filtrar misiones por dificultad">
+        <span class="etiqueta-filtro">Dificultad</span>
+        <button type="button" class="filtro-rapido" [class.activo]="filtroDificultad() === 'todas'"
+                [attr.aria-pressed]="filtroDificultad() === 'todas'" (click)="filtroDificultad.set('todas')">Todas</button>
+        <button type="button" class="filtro-rapido" [class.activo]="filtroDificultad() === 'facil'"
+                [attr.aria-pressed]="filtroDificultad() === 'facil'" (click)="filtroDificultad.set('facil')">Fácil</button>
+        <button type="button" class="filtro-rapido" [class.activo]="filtroDificultad() === 'media'"
+                [attr.aria-pressed]="filtroDificultad() === 'media'" (click)="filtroDificultad.set('media')">Media</button>
+        <button type="button" class="filtro-rapido" [class.activo]="filtroDificultad() === 'dificil'"
+                [attr.aria-pressed]="filtroDificultad() === 'dificil'" (click)="filtroDificultad.set('dificil')">Difícil</button>
+      </div>
+      <div class="grupo-filtros" role="group" aria-label="Filtrar misiones por fecha de creación">
+        <span class="etiqueta-filtro">Creación</span>
+        <button type="button" class="filtro-rapido" [class.activo]="filtroFechaCreacion() === 'todas'"
+                [attr.aria-pressed]="filtroFechaCreacion() === 'todas'" (click)="filtroFechaCreacion.set('todas')">Cualquier fecha</button>
+        <button type="button" class="filtro-rapido" [class.activo]="filtroFechaCreacion() === '7dias'"
+                [attr.aria-pressed]="filtroFechaCreacion() === '7dias'" (click)="filtroFechaCreacion.set('7dias')">Últimos 7 días</button>
+        <button type="button" class="filtro-rapido" [class.activo]="filtroFechaCreacion() === '30dias'"
+                [attr.aria-pressed]="filtroFechaCreacion() === '30dias'" (click)="filtroFechaCreacion.set('30dias')">Últimos 30 días</button>
+      </div>
+    </div>
+  }
+
   @if (errorAdmin()) {
     <div class="alerta" role="alert">{{ errorAdmin() }} <button type="button" class="btn-enlace" (click)="cargarAdmin()">Reintentar</button></div>
   }

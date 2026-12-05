@@ -4,3 +4,8 @@
 .pestana { border: 0; background: transparent; padding: 8px 18px; border-radius: 999px; font-weight: 700; color: var(--texto-3); }
 .pestana.activa { background: var(--naranja); color: #fff; }
 .buscador { max-width: 320px; }
+.filtros-rapidos { display: flex; flex-wrap: wrap; gap: 12px 24px; margin: 16px 0; }
+.grupo-filtros { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.etiqueta-filtro { margin-right: 4px; color: var(--texto-3); font-size: .9rem; font-weight: 700; }
+.filtro-rapido { padding: 6px 12px; border: 1px solid var(--borde); border-radius: 999px; background: #fff; color: var(--texto-3); }
+.filtro-rapido.activo { border-color: var(--naranja); background: var(--naranja); color: #fff; }
